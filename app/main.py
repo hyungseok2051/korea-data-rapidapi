@@ -11,12 +11,14 @@ Deploy: see DEPLOY_RAPIDAPI_KO.md (Render / Fly.io / Koyeb, all $0).
 
 from __future__ import annotations
 
+import hmac
 import logging
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import AsyncIterator, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response
+import httpx
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -356,7 +358,129 @@ async def tourism_search(
     return data
 
 
+# --------------------------------------------------------------------------- #
+# Internal relay for hosts whose egress cannot reach apis.data.go.kr
+#
+# MCPize runs on US Cloud Run, where the public-data portal's TCP is blocked.
+# This Singapore instance reaches data.go.kr in 0.2-0.6 s, so a trusted server
+# may borrow that route: GET/POST /internal/data-go-kr/<upstream path> is
+# forwarded verbatim to https://apis.data.go.kr/<upstream path>, with the
+# operator's service key injected when the caller has none.
+#
+# Kept out of the OpenAPI document RapidAPI imports, and gated on its own
+# shared secret (never RapidAPI's), so no subscriber can reach it. Without
+# MCP_RELAY_SECRET set the route fails closed.
+# --------------------------------------------------------------------------- #
+_DATA_GO_KR_BASE = "https://apis.data.go.kr/"
+_RELAY_BUDGET_SECONDS = 10.0
+
+
+async def _relay_budget() -> AsyncIterator[None]:
+    """One bounded deadline for the whole relayed call (10 s)."""
+    async with http.time_budget(_RELAY_BUDGET_SECONDS):
+        yield
+
+
+relay_router = APIRouter(include_in_schema=False, dependencies=[Depends(_relay_budget)])
+
+
+@relay_router.api_route(
+    "/internal/data-go-kr/{upstream_path:path}",
+    methods=["GET", "POST"],
+    response_class=Response,
+)
+async def data_go_kr_relay(
+    upstream_path: str,
+    request: Request,
+    x_mcp_relay_secret: str | None = Header(
+        default=None,
+        alias="X-MCP-Relay-Secret",
+        description="Shared secret of the internal relay client.",
+    ),
+) -> Response:
+    expected = config.mcp_relay_secret()
+    if (
+        not expected
+        or not x_mcp_relay_secret
+        or not hmac.compare_digest(x_mcp_relay_secret, expected)
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "forbidden",
+                "message": "This endpoint is internal to the operator.",
+                "hint": None,
+            },
+        )
+
+    path = upstream_path.lstrip("/")
+    if not path:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "code": "invalid_parameter",
+                "message": "Name the data.go.kr path to relay, e.g. /B552735/.../getAnnouncementInformation02.",
+                "hint": None,
+            },
+        )
+
+    key = http.require_key()
+
+    # Forward the caller's query string untouched, except that an empty
+    # serviceKey (an MCP host that holds no portal key) is replaced by ours.
+    params = [
+        (name, value)
+        for name, value in request.query_params.multi_items()
+        if not (name.lower() == "servicekey" and not value.strip())
+    ]
+    if not any(name.lower() == "servicekey" for name, _ in params):
+        params.append(("serviceKey", key))
+
+    headers: dict[str, str] = {}
+    content_type = request.headers.get("content-type")
+    if content_type:
+        headers["Content-Type"] = content_type
+
+    body = await request.body() if request.method == "POST" else None
+    left = http.time_left()
+    timeout = max(1.0, min(_RELAY_BUDGET_SECONDS, left if left is not None else _RELAY_BUDGET_SECONDS))
+
+    try:
+        upstream = await http.client().request(
+            request.method,
+            _DATA_GO_KR_BASE + path,
+            params=params,
+            content=body,
+            headers=headers,
+            timeout=timeout,
+        )
+    except httpx.TimeoutException as exc:
+        raise http.UpstreamTimeout(
+            f"apis.data.go.kr did not answer within {timeout:.0f}s from the relay"
+        ) from exc
+    except httpx.TransportError as exc:
+        raise http.ApiError(
+            f"apis.data.go.kr could not be reached from the relay: {http.scrub(exc)}"
+        ) from exc
+
+    upstream_type = upstream.headers.get("content-type", "application/octet-stream")
+    if any(kind in upstream_type for kind in ("json", "xml", "text")):
+        # The portal sometimes echoes the request URL in its error body.
+        payload = http.scrub(upstream.text).encode("utf-8")
+        upstream_type = upstream_type.split(";", 1)[0].strip() or "text/plain"
+    else:
+        payload = upstream.content
+
+    return Response(
+        content=payload,
+        status_code=upstream.status_code,
+        media_type=upstream_type,
+        headers={"X-Relay": "data-go-kr"},
+    )
+
+
 app.include_router(router)
+app.include_router(relay_router)
 
 
 # --------------------------------------------------------------------------- #

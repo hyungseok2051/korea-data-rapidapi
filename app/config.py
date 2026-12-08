@@ -106,6 +106,16 @@ def rapidapi_proxy_secret() -> str:
     return _env("RAPIDAPI_PROXY_SECRET")
 
 
+def mcp_relay_secret() -> str:
+    """Shared secret for the internal data.go.kr relay.
+
+    Sent by trusted servers (the korea-data-mcp host) as ``X-MCP-Relay-Secret``
+    on ``/internal/data-go-kr/...``. Unlike the RapidAPI check this one fails
+    closed: while it is unset the relay answers 403 to everyone.
+    """
+    return _env("MCP_RELAY_SECRET")
+
+
 # --------------------------------------------------------------------------- #
 # Sources
 # --------------------------------------------------------------------------- #
