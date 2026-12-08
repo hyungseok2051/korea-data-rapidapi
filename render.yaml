@@ -17,3 +17,7 @@ services:
         value: "10"
       - key: UPSTREAM_HTTP_TIMEOUT_SECONDS
         value: "6"
+      # Shared secret for /internal/data-go-kr/... (the korea-data-mcp relay).
+      # Unset on purpose: the relay fails closed until it is entered by hand.
+      - key: MCP_RELAY_SECRET
+        sync: false
