@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: korea-public-data-api
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # Set both in the Render dashboard (Environment). sync:false keeps them out
+      # of this file.
+      - key: DATA_GO_KR_API_KEY
+        sync: false
+      - key: RAPIDAPI_PROXY_SECRET
+        sync: false
+      - key: UPSTREAM_BUDGET_SECONDS
+        value: "10"
+      - key: UPSTREAM_HTTP_TIMEOUT_SECONDS
+        value: "6"

@@ -1,0 +1,1322 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "Korea Public Data API",
+    "description": "Official Korean public data as a REST API — four feeds, one key, no scraping.\n\n| Endpoint | What you get | Upstream |\n| --- | --- | --- |\n| `GET /v1/kpop/charts` | Apple Music Korea most-played songs/albums, K-Pop filter | Apple Marketing Tools RSS (no key) |\n| `GET /v1/startup/grants` | K-Startup + 기업마당 grant announcements with deadlines | data.go.kr 15125364, 15157820 |\n| `GET /v1/realestate/trades` | Apartment sale prices or the local shop mix by district | data.go.kr 15126468, 15012005 |\n| `GET /v1/tourism/search` | English attractions, festivals, food, lodging | data.go.kr 15101753 |\n| `GET /health` | Liveness probe for the host and the RapidAPI health check | — |\n\nEvery response carries `attribution` (the official source and its 공공누리\nlicence) and `fetchedAt` (KST). Responses are cached in memory for 5–15 minutes;\n`X-Cache: HIT` marks a cached answer. Upstream calls are bounded to a 10-second\nbudget, so a slow portal returns a clean 504 instead of hanging.\n\nAmounts are KRW (`priceManwon` is 만원, `priceKrw` is 원). Districts accept a\nname (`강남구`) or a 5-digit 법정동 code (`11680`).\n",
+    "contact": {
+      "name": "Korea Public Data API",
+      "url": "https://github.com/hyungseok2051"
+    },
+    "license": {
+      "name": "Source data: 공공누리 제1유형 (출처 표시)",
+      "url": "https://www.kogl.or.kr/"
+    },
+    "version": "1.0.0",
+    "x-category": "Data",
+    "termsOfService": "https://www.data.go.kr/ugs/selectPublicDataUseGuideView.do"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Liveness check",
+        "description": "Returns {'status': 'ok'} while the process serves traffic. Set this as the RapidAPI health-check URL and the host's health check path.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/kpop/charts": {
+      "get": {
+        "tags": [
+          "Charts"
+        ],
+        "summary": "Apple Music Korea most-played chart",
+        "description": "What Korea is listening to right now, from Apple's official Marketing Tools RSS (no key required). Filter to K-Pop with `kpop_only=true`; the chart is cached for 5 minutes.",
+        "operationId": "kpop_charts_v1_kpop_charts_get",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "songs",
+                "albums"
+              ],
+              "type": "string",
+              "description": "Chart kind: songs or albums.",
+              "default": "songs",
+              "title": "Type"
+            },
+            "description": "Chart kind: songs or albums."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 25,
+              "minimum": 1,
+              "description": "How many entries to return (1-25).",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "How many entries to return (1-25)."
+          },
+          {
+            "name": "kpop_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only entries tagged K-Pop.",
+              "default": false,
+              "title": "Kpop Only"
+            },
+            "description": "Only entries tagged K-Pop."
+          },
+          {
+            "name": "X-RapidAPI-Proxy-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "description": "Injected by the RapidAPI gateway; verified when the server enforces it.",
+              "title": "X-Rapidapi-Proxy-Secret",
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Injected by the RapidAPI gateway; verified when the server enforces it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChartResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/startup/grants": {
+      "get": {
+        "tags": [
+          "Grants"
+        ],
+        "summary": "K-Startup / 기업마당 grant announcements",
+        "description": "Newest Korean startup and SME support-programme announcements from K-Startup and 기업마당 (bizinfo), filtered by keyword, province and open status and sorted newest first. Contacts are stripped; deadlines carry `daysLeft`.",
+        "operationId": "startup_grants_v1_startup_grants_get",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Free-text match on title, organization, category, target.",
+              "default": "",
+              "title": "Keyword"
+            },
+            "description": "Free-text match on title, organization, category, target."
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Province name or short form, e.g. 서울 or 전국.",
+              "default": "",
+              "title": "Region"
+            },
+            "description": "Province name or short form, e.g. 서울 or 전국."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "How many announcements to return (1-50).",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "How many announcements to return (1-50)."
+          },
+          {
+            "name": "include_closed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Include announcements whose application closed.",
+              "default": false,
+              "title": "Include Closed"
+            },
+            "description": "Include announcements whose application closed."
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "kstartup",
+                "bizinfo"
+              ],
+              "type": "string",
+              "description": "Which feed to read: all, kstartup or bizinfo.",
+              "default": "all",
+              "title": "Source"
+            },
+            "description": "Which feed to read: all, kstartup or bizinfo."
+          },
+          {
+            "name": "X-RapidAPI-Proxy-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "description": "Injected by the RapidAPI gateway; verified when the server enforces it.",
+              "title": "X-Rapidapi-Proxy-Secret",
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Injected by the RapidAPI gateway; verified when the server enforces it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantsResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/realestate/trades": {
+      "get": {
+        "tags": [
+          "Real estate"
+        ],
+        "summary": "Apartment sale trades or commercial-district shop mix",
+        "description": "`dataset=apartment` (default) returns reported apartment sale transactions for one district and contract month, with a price summary. `dataset=commercial` returns the registered shop mix for the district. District accepts a name (강남구) or a 5-digit 법정동 code (11680); omit `month` to use the newest month the feed reports.",
+        "operationId": "realestate_trades_v1_realestate_trades_get",
+        "parameters": [
+          {
+            "name": "district",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "District name (강남구) or 5-digit code (11680).",
+              "default": "11680",
+              "title": "District"
+            },
+            "description": "District name (강남구) or 5-digit code (11680)."
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Contract month YYYYMM or YYYY-MM.",
+              "title": "Month",
+              "type": "string",
+              "pattern": "^\\d{4}-?\\d{2}$",
+              "nullable": true
+            },
+            "description": "Contract month YYYYMM or YYYY-MM."
+          },
+          {
+            "name": "dataset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "apartment",
+                "commercial"
+              ],
+              "type": "string",
+              "description": "apartment trades or the commercial shop mix.",
+              "default": "apartment",
+              "title": "Dataset"
+            },
+            "description": "apartment trades or the commercial shop mix."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Trade rows to return (apartment only, 1-100).",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Trade rows to return (apartment only, 1-100)."
+          },
+          {
+            "name": "X-RapidAPI-Proxy-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "description": "Injected by the RapidAPI gateway; verified when the server enforces it.",
+              "title": "X-Rapidapi-Proxy-Secret",
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Injected by the RapidAPI gateway; verified when the server enforces it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealestateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tourism/search": {
+      "get": {
+        "tags": [
+          "Tourism"
+        ],
+        "summary": "English Korean attractions, festivals and more",
+        "description": "Korea Tourism Organization's official English tourism data: attractions, festivals, cultural facilities, shopping, restaurants, lodging and leisure sports, with English titles, addresses and coordinates. Search by keyword, province and content type.",
+        "operationId": "tourism_search_v1_tourism_search_get",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Free-text search such as hanok, BTS, cherry blossom.",
+              "default": "",
+              "title": "Keyword"
+            },
+            "description": "Free-text search such as hanok, BTS, cherry blossom."
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Province name in Korean or English, e.g. 서울 or seoul.",
+              "default": "",
+              "title": "Region"
+            },
+            "description": "Province name in Korean or English, e.g. 서울 or seoul."
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "attraction",
+                "festival",
+                "culture",
+                "shopping",
+                "restaurant",
+                "lodging",
+                "leports"
+              ],
+              "type": "string",
+              "description": "Content type filter.",
+              "default": "all",
+              "title": "Type"
+            },
+            "description": "Content type filter."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "How many places to return (1-50).",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "How many places to return (1-50)."
+          },
+          {
+            "name": "X-RapidAPI-Proxy-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "description": "Injected by the RapidAPI gateway; verified when the server enforces it.",
+              "title": "X-Rapidapi-Proxy-Secret",
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Injected by the RapidAPI gateway; verified when the server enforces it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TourismResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChartItem": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank",
+            "description": "1-based position in the Apple Music Korea chart."
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "artist": {
+            "type": "string",
+            "title": "Artist"
+          },
+          "releaseDate": {
+            "title": "Releasedate",
+            "type": "string",
+            "nullable": true
+          },
+          "genres": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Genres"
+          },
+          "isKpop": {
+            "type": "boolean",
+            "title": "Iskpop",
+            "description": "True when the track/album is tagged K-Pop."
+          },
+          "url": {
+            "title": "Url",
+            "type": "string",
+            "nullable": true
+          },
+          "artworkUrl": {
+            "title": "Artworkurl",
+            "description": "Artwork at 1000x1000 when available.",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "title",
+          "artist",
+          "isKpop"
+        ],
+        "title": "ChartItem"
+      },
+      "ChartResponse": {
+        "properties": {
+          "chart": {
+            "type": "string",
+            "title": "Chart"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "updated": {
+            "title": "Updated",
+            "description": "Feed timestamp in KST.",
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChartItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "totalInChart": {
+            "type": "integer",
+            "title": "Totalinchart",
+            "description": "Items held before the K-Pop filter and limit."
+          },
+          "kpopOnly": {
+            "type": "boolean",
+            "title": "Kpoponly"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "title": "Fetchedat"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale",
+            "description": "True when the upstream was unreachable and this is the last good answer.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "chart",
+          "country",
+          "items",
+          "totalInChart",
+          "kpopOnly",
+          "attribution",
+          "fetchedAt"
+        ],
+        "title": "ChartResponse"
+      },
+      "CommercialSummary": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Registered shops the feed reports for the district."
+          },
+          "sampled": {
+            "type": "integer",
+            "title": "Sampled",
+            "description": "Shops actually read on this request's pages."
+          },
+          "topIndustries": {
+            "items": {
+              "$ref": "#/components/schemas/IndustryCount"
+            },
+            "type": "array",
+            "title": "Topindustries"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/ShopSample"
+            },
+            "type": "array",
+            "title": "Samples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "sampled",
+          "topIndustries",
+          "samples"
+        ],
+        "title": "CommercialSummary"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Machine-readable error code."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "What went wrong, with the service key always redacted."
+          },
+          "hint": {
+            "title": "Hint",
+            "description": "What the caller can change to succeed.",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "GrantItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Stable announcement id, e.g. kstartup:12345."
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "K-Startup or bizinfo."
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "organization": {
+            "type": "string",
+            "title": "Organization"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target",
+            "description": "Eligible applicants as published, contacts removed."
+          },
+          "region": {
+            "title": "Region",
+            "type": "string",
+            "nullable": true
+          },
+          "startDate": {
+            "title": "Startdate",
+            "description": "YYYY-MM-DD, application opens.",
+            "type": "string",
+            "nullable": true
+          },
+          "endDate": {
+            "title": "Enddate",
+            "description": "YYYY-MM-DD, application closes.",
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "open, upcoming, closed or unknown."
+          },
+          "daysLeft": {
+            "title": "Daysleft",
+            "type": "integer",
+            "nullable": true
+          },
+          "url": {
+            "title": "Url",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "title",
+          "organization",
+          "category",
+          "target",
+          "status"
+        ],
+        "title": "GrantItem"
+      },
+      "GrantsResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GrantItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "scanned": {
+            "type": "integer",
+            "title": "Scanned",
+            "description": "Announcements read from both feeds before filtering."
+          },
+          "matched": {
+            "type": "integer",
+            "title": "Matched",
+            "description": "Announcements matching the filters."
+          },
+          "keyword": {
+            "type": "string",
+            "title": "Keyword"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "includeClosed": {
+            "type": "boolean",
+            "title": "Includeclosed"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "title": "Fetchedat"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "scanned",
+          "matched",
+          "keyword",
+          "region",
+          "includeClosed",
+          "attribution",
+          "fetchedAt"
+        ],
+        "title": "GrantsResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Always 'ok' when the process is serving traffic."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "HealthResponse"
+      },
+      "IndustryCount": {
+        "properties": {
+          "industry": {
+            "type": "string",
+            "title": "Industry"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "industry",
+          "count"
+        ],
+        "title": "IndustryCount"
+      },
+      "RealestateResponse": {
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "title": "Dataset",
+            "description": "apartment or commercial."
+          },
+          "districtCode": {
+            "type": "string",
+            "title": "Districtcode",
+            "description": "5-digit 법정동 district code."
+          },
+          "district": {
+            "type": "string",
+            "title": "District"
+          },
+          "month": {
+            "title": "Month",
+            "description": "Contract month (YYYY-MM) for apartment trades.",
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TradeItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "fetched": {
+            "type": "integer",
+            "title": "Fetched"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/TradeSummary",
+            "nullable": true
+          },
+          "commercial": {
+            "$ref": "#/components/schemas/CommercialSummary",
+            "nullable": true
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "title": "Fetchedat"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset",
+          "districtCode",
+          "district",
+          "items",
+          "total",
+          "fetched",
+          "attribution",
+          "fetchedAt"
+        ],
+        "title": "RealestateResponse"
+      },
+      "ShopSample": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "industry": {
+            "type": "string",
+            "title": "Industry"
+          },
+          "dong": {
+            "type": "string",
+            "title": "Dong"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "industry",
+          "dong",
+          "address"
+        ],
+        "title": "ShopSample"
+      },
+      "TourismItem": {
+        "properties": {
+          "contentId": {
+            "type": "string",
+            "title": "Contentid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "attraction, festival / event, shopping, restaurant, lodging, ..."
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number",
+            "nullable": true
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number",
+            "nullable": true
+          },
+          "image": {
+            "title": "Image",
+            "type": "string",
+            "nullable": true
+          },
+          "regionCode": {
+            "title": "Regioncode",
+            "type": "string",
+            "nullable": true
+          },
+          "modified": {
+            "title": "Modified",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "contentId",
+          "title",
+          "type",
+          "address"
+        ],
+        "title": "TourismItem"
+      },
+      "TourismResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TourismItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "keyword": {
+            "type": "string",
+            "title": "Keyword"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "title": "Fetchedat"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "region",
+          "type",
+          "keyword",
+          "attribution",
+          "fetchedAt"
+        ],
+        "title": "TourismResponse"
+      },
+      "TradeItem": {
+        "properties": {
+          "complex": {
+            "type": "string",
+            "title": "Complex",
+            "description": "Apartment complex name (aptNm)."
+          },
+          "dong": {
+            "type": "string",
+            "title": "Dong",
+            "description": "Legal dong (umdNm)."
+          },
+          "areaM2": {
+            "title": "Aream2",
+            "description": "Exclusive floor area in m².",
+            "type": "number",
+            "nullable": true
+          },
+          "priceManwon": {
+            "title": "Pricemanwon",
+            "description": "Reported price in 만원.",
+            "type": "integer",
+            "nullable": true
+          },
+          "priceKrw": {
+            "title": "Pricekrw",
+            "description": "Reported price in KRW.",
+            "type": "integer",
+            "nullable": true
+          },
+          "floor": {
+            "title": "Floor",
+            "type": "string",
+            "nullable": true
+          },
+          "buildYear": {
+            "title": "Buildyear",
+            "type": "string",
+            "nullable": true
+          },
+          "dealDate": {
+            "title": "Dealdate",
+            "description": "YYYY-MM-DD contract date.",
+            "type": "string",
+            "nullable": true
+          },
+          "dealingType": {
+            "title": "Dealingtype",
+            "type": "string",
+            "nullable": true
+          },
+          "cancelled": {
+            "title": "Cancelled",
+            "description": "Cancellation marker; null when active.",
+            "type": "string",
+            "nullable": true
+          },
+          "district": {
+            "type": "string",
+            "title": "District"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complex",
+          "dong",
+          "district"
+        ],
+        "title": "TradeItem"
+      },
+      "TradeSummary": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "medianPriceManwon": {
+            "title": "Medianpricemanwon",
+            "type": "number",
+            "nullable": true
+          },
+          "averagePriceManwon": {
+            "title": "Averagepricemanwon",
+            "type": "number",
+            "nullable": true
+          },
+          "minPriceManwon": {
+            "title": "Minpricemanwon",
+            "type": "integer",
+            "nullable": true
+          },
+          "maxPriceManwon": {
+            "title": "Maxpricemanwon",
+            "type": "integer",
+            "nullable": true
+          },
+          "averagePerM2Manwon": {
+            "title": "Averageperm2Manwon",
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "count"
+        ],
+        "title": "TradeSummary"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Charts",
+      "description": "Apple Music Korea most-played chart (no data.go.kr key needed)."
+    },
+    {
+      "name": "Grants",
+      "description": "K-Startup and 기업마당 startup/SME grant announcements."
+    },
+    {
+      "name": "Real estate",
+      "description": "Apartment sale transactions and commercial-district shop mix."
+    },
+    {
+      "name": "Tourism",
+      "description": "Korea Tourism Organization English tourism data."
+    },
+    {
+      "name": "Health",
+      "description": "Liveness probe used by the host and the RapidAPI health check."
+    }
+  ]
+}
