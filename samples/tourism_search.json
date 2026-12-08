@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "contentId": "4188561",
+      "title": "AK Plaza Hongdae (AK PLAZA 홍대)",
+      "type": "shopping",
+      "address": "188 Yanghwa-ro, Mapo-gu, Seoul",
+      "latitude": 37.5577458297,
+      "longitude": 126.9264983504,
+      "image": "https://tong.visitkorea.or.kr/cms/resource/77/3573277_image2_1.jpg",
+      "regionCode": "11",
+      "modified": "20261207174130"
+    },
+    {
+      "contentId": "4188562",
+      "title": "Namdaemun Eyewear Shopping Arcade (남대문 안경상가)",
+      "type": "shopping",
+      "address": "Namchang-dong, Jung-gu, Seoul",
+      "latitude": 37.5594,
+      "longitude": 126.9762,
+      "image": "https://tong.visitkorea.or.kr/cms/resource/70/3514370_image2_1.jpg",
+      "regionCode": "11",
+      "modified": "20261207174130"
+    },
+    {
+      "contentId": "4188567",
+      "title": "Yangjae Flower Market Center (양재꽃시장)",
+      "type": "shopping",
+      "address": "27 Gangnam-daero, Yangjae-dong, Seocho-gu, Seoul",
+      "latitude": 37.4673402849,
+      "longitude": 127.040735573,
+      "image": "https://tong.visitkorea.or.kr/cms/resource/57/4129857_image2_1.jpg",
+      "regionCode": "11",
+      "modified": "20261207174130"
+    }
+  ],
+  "total": 20,
+  "region": "서울",
+  "type": "all",
+  "keyword": "",
+  "attribution": "한국관광공사 영문 관광정보 서비스 (data.go.kr 15101753). 공공누리 제1유형 — 출처 표시.",
+  "fetchedAt": "2026-12-08T13:50:53+09:00",
+  "stale": false
+}

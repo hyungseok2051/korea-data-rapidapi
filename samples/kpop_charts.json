@@ -1,0 +1,85 @@
+{
+  "chart": "Apple Music Korea — most-played songs",
+  "country": "kr",
+  "updated": "2026-12-08 13:50 KST",
+  "items": [
+    {
+      "rank": 1,
+      "title": "체포하겠어",
+      "artist": "아일릿",
+      "releaseDate": "2026-10-26",
+      "genres": [
+        "K-Pop",
+        "음악",
+        "팝"
+      ],
+      "isKpop": true,
+      "url": "https://music.apple.com/kr/album/%EC%B2%B4%ED%8F%AC%ED%95%98%EA%B2%A0%EC%96%B4/6818511623?i=6818511627",
+      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b9/40/bf/b940bf84-9f10-15e6-423f-3cdca2bbdd21/823375411949_Cover.jpg/1000x1000bb.jpg"
+    },
+    {
+      "rank": 2,
+      "title": "NEON",
+      "artist": "A2O & A2O LITE",
+      "releaseDate": "2026-10-13",
+      "genres": [
+        "K-Pop",
+        "음악",
+        "팝"
+      ],
+      "isKpop": true,
+      "url": "https://music.apple.com/kr/album/neon/6820428726?i=6820428730",
+      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/47/9c/af/479caf36-9941-3b8e-51f5-98e761463502/888272190403_Cover.jpg/1000x1000bb.jpg"
+    },
+    {
+      "rank": 3,
+      "title": "Love Options",
+      "artist": "베스티",
+      "releaseDate": "2013-10-17",
+      "genres": [
+        "K-Pop",
+        "음악",
+        "팝",
+        "댄스"
+      ],
+      "isKpop": true,
+      "url": "https://music.apple.com/kr/album/love-options/913802950?i=913803072",
+      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/3d/d6/3f/3dd63f74-ceba-a540-cb38-7de3f26f3628/KM0002907-_-0829.jpg/1000x1000bb.jpg"
+    },
+    {
+      "rank": 4,
+      "title": "Love is Blind",
+      "artist": "코드 쿤스트 & 정국",
+      "releaseDate": "2026-12-03",
+      "genres": [
+        "K-Pop",
+        "음악",
+        "팝",
+        "R&B/소울"
+      ],
+      "isKpop": true,
+      "url": "https://music.apple.com/kr/album/love-is-blind/6841269747?i=6841269754",
+      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5b/7d/f8/5b7df8d8-091e-748c-f992-5994f9650738/FrontCoverImage_1.jpg/1000x1000bb.jpg"
+    },
+    {
+      "rank": 5,
+      "title": "꿈꾸던 어른이 되었나요?",
+      "artist": "머무르",
+      "releaseDate": "2026-06-23",
+      "genres": [
+        "록",
+        "음악",
+        "팝",
+        "K-Pop"
+      ],
+      "isKpop": true,
+      "url": "https://music.apple.com/kr/album/%EA%BF%88%EA%BE%B8%EB%8D%98-%EC%96%B4%EB%A5%B8%EC%9D%B4-%EB%90%98%EC%97%88%EB%82%98%EC%9A%94/6781521706?i=6781521710",
+      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/04/26/86/04268661-4972-f0fa-5699-7ce96d9a4e6b/8800362305407.jpg/1000x1000bb.jpg"
+    }
+  ],
+  "totalInChart": 10,
+  "kpopOnly": false,
+  "attribution": "Apple Music Marketing Tools RSS (rss.marketingtools.apple.com) — Apple Music Korea most-played chart, published by Apple for programmatic use.",
+  "fetchedAt": "2026-12-08T13:50:46+09:00",
+  "stale": false
+}

@@ -1,0 +1,61 @@
+{
+  "dataset": "apartment",
+  "districtCode": "11680",
+  "district": "서울특별시 강남구",
+  "month": "2026-11",
+  "items": [
+    {
+      "complex": "현대2차(10,11,20,23,24,25동)",
+      "dong": "압구정동",
+      "areaM2": 198.41,
+      "priceManwon": 1000000,
+      "priceKrw": 10000000000,
+      "floor": "12",
+      "buildYear": "1976",
+      "dealDate": "2026-11-11",
+      "dealingType": "중개거래",
+      "cancelled": null,
+      "district": "서울특별시 강남구"
+    },
+    {
+      "complex": "신현대9차",
+      "dong": "압구정동",
+      "areaM2": 152.28,
+      "priceManwon": 752000,
+      "priceKrw": 7520000000,
+      "floor": "10",
+      "buildYear": "1982",
+      "dealDate": "2026-11-17",
+      "dealingType": "중개거래",
+      "cancelled": null,
+      "district": "서울특별시 강남구"
+    },
+    {
+      "complex": "상지리츠빌카일룸",
+      "dong": "도곡동",
+      "areaM2": 210.5,
+      "priceManwon": 678000,
+      "priceKrw": 6780000000,
+      "floor": "3",
+      "buildYear": "2018",
+      "dealDate": "2026-11-23",
+      "dealingType": "직거래",
+      "cancelled": null,
+      "district": "서울특별시 강남구"
+    }
+  ],
+  "total": 117,
+  "fetched": 117,
+  "summary": {
+    "count": 117,
+    "medianPriceManwon": 225000.0,
+    "averagePriceManwon": 268144.44444444444,
+    "minPriceManwon": 17100,
+    "maxPriceManwon": 1000000,
+    "averagePerM2Manwon": 3439.052491463252
+  },
+  "commercial": null,
+  "attribution": "국토교통부 아파트 매매 실거래가 상세 자료 (data.go.kr 15126468) and 소상공인시장진흥공단 상가(상권)정보 (data.go.kr 15012005). 공공누리 제1유형 — 출처 표시.",
+  "fetchedAt": "2026-12-08T13:50:51+09:00",
+  "stale": false
+}

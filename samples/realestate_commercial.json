@@ -1,0 +1,83 @@
+{
+  "dataset": "commercial",
+  "districtCode": "11680",
+  "district": "서울특별시 강남구",
+  "month": null,
+  "items": [],
+  "total": 66722,
+  "fetched": 200,
+  "summary": null,
+  "commercial": {
+    "total": 66722,
+    "sampled": 200,
+    "topIndustries": [
+      {
+        "industry": "광고",
+        "count": 28
+      },
+      {
+        "industry": "본사·경영 컨설팅",
+        "count": 19
+      },
+      {
+        "industry": "여행사·보조",
+        "count": 13
+      },
+      {
+        "industry": "섬유·의복·신발 소매",
+        "count": 12
+      },
+      {
+        "industry": "부동산 서비스",
+        "count": 11
+      },
+      {
+        "industry": "기술 서비스",
+        "count": 9
+      },
+      {
+        "industry": "교육 지원",
+        "count": 8
+      },
+      {
+        "industry": "법무관련",
+        "count": 7
+      }
+    ],
+    "samples": [
+      {
+        "name": "탠캘리포니아",
+        "industry": "이용·미용",
+        "dong": "신사동",
+        "address": "서울특별시 강남구 강남대로162길"
+      },
+      {
+        "name": "에이스엔지니어링",
+        "industry": "기술 서비스",
+        "dong": "역삼2동",
+        "address": "서울특별시 강남구 테헤란로52길"
+      },
+      {
+        "name": "한양법률사무소",
+        "industry": "법무관련",
+        "dong": "역삼1동",
+        "address": "서울특별시 강남구 테헤란로"
+      },
+      {
+        "name": "다함경영컨설팅",
+        "industry": "본사·경영 컨설팅",
+        "dong": "도곡2동",
+        "address": "서울특별시 강남구 논현로38길"
+      },
+      {
+        "name": "샤론스톤",
+        "industry": "시계·귀금속 소매",
+        "dong": "압구정동",
+        "address": "서울특별시 강남구 압구정로"
+      }
+    ]
+  },
+  "attribution": "국토교통부 아파트 매매 실거래가 상세 자료 (data.go.kr 15126468) and 소상공인시장진흥공단 상가(상권)정보 (data.go.kr 15012005). 공공누리 제1유형 — 출처 표시.",
+  "fetchedAt": "2026-12-08T13:50:53+09:00",
+  "stale": false
+}

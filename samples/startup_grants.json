@@ -1,0 +1,54 @@
+{
+  "items": [
+    {
+      "id": "bizinfo:PBLN_000000000128140",
+      "source": "bizinfo",
+      "title": "2026년 1차 베트남 글로벌 로봇센터(GRC) 구축사업 지원과제 모집 공고",
+      "organization": "산업통상부",
+      "category": "수출",
+      "target": "중소기업",
+      "region": "전국",
+      "startDate": "2026-12-15",
+      "endDate": "2026-12-24",
+      "status": "upcoming",
+      "daysLeft": 16,
+      "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128140"
+    },
+    {
+      "id": "bizinfo:PBLN_000000000128095",
+      "source": "bizinfo",
+      "title": "[전남광주] 순천시 2027년 청년어촌정착지원사업 신청자 모집 공고",
+      "organization": "전남광주통합특별시",
+      "category": "창업",
+      "target": "창업벤처",
+      "region": "광주",
+      "startDate": "2026-12-09",
+      "endDate": "2026-12-15",
+      "status": "upcoming",
+      "daysLeft": 7,
+      "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128095"
+    },
+    {
+      "id": "kstartup:179935",
+      "source": "K-Startup",
+      "title": "2026 예비창업패키지 INU 창업준비 아카데미(2기) 교육생 모집공고",
+      "organization": "국립대학법인 인천대학교",
+      "category": "사업화",
+      "target": "창업을 준비하는 경인권(경기도, 인천) 예비창업자 - 공고일 기준 신청자 명의의 사업자 등록(개인, 법인)이 없는 자 - 공고일로부터 최근 3년간 폐업한 경험이 있을 경우, 영위한 업종과 이종업종의 아이디어일 경우 - 폐업한 업종과 동종업종일 경우, 폐업 후 3년이 초과한 자",
+      "region": "인천",
+      "startDate": "2026-12-08",
+      "endDate": "2026-12-27",
+      "status": "open",
+      "daysLeft": 19,
+      "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179935"
+    }
+  ],
+  "scanned": 700,
+  "matched": 581,
+  "keyword": "",
+  "region": "전국",
+  "includeClosed": false,
+  "attribution": "K-Startup (창업진흥원, data.go.kr 15125364) and 기업마당 (중소벤처기업부, data.go.kr 15157820). 공공누리 제1유형 — 출처 표시.",
+  "fetchedAt": "2026-12-08T13:50:50+09:00",
+  "stale": false
+}
